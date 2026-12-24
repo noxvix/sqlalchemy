@@ -1570,3 +1570,26 @@ def MockDBAPI(**assert_kwargs):
 
 mock_dbapi = MockDBAPI()
 mock_sqlite_dbapi = msd = MockDBAPI()
+
+
+
+class URLNestedQueryValuesTest(fixtures.TestBase):
+    def test_nested_sequence_query_value_raises(self):
+        with expect_raises_message(
+            TypeError,
+            "Query dictionary values must be strings or "
+            "sequences of strings",
+        ):
+            url.URL.create("postgresql", query={"a": [["b"]]})
+
+    def test_nested_tuple_query_value_raises(self):
+        with expect_raises_message(
+            TypeError,
+            "Query dictionary values must be strings or "
+            "sequences of strings",
+        ):
+            url.URL.create("postgresql", query={"a": [("b",)]})
+
+    def test_flat_sequence_query_value_still_works(self):
+        u = url.URL.create("postgresql", query={"a": ["b", "c"]})
+        eq_(u.query, {"a": ("b", "c")})
